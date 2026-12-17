@@ -3,6 +3,8 @@ steps:
   - label: ":hammer: Build Java Project"
     key: build
     command:
+      - "apt-get update && apt-get install -y openjdk-17-jdk"
+      - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
       - "./mvnw clean package -DskipTests"
 
   - wait: ~
@@ -10,6 +12,8 @@ steps:
   - label: ":test_tube: Run JUnit Tests"
     key: test
     command:
+      - "apt-get update && apt-get install -y openjdk-17-jdk"
+      - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
       - "./mvnw test"
 
   - wait: ~
@@ -17,15 +21,19 @@ steps:
   - label: ":whale: Docker Build"
     key: docker-build
     command:
+      - "apt-get update && apt-get install -y openjdk-17-jdk"
+      - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
       - "./mvnw clean package -DskipTests"
-      - "docker build -t harshinii13/employee-salary-calculator:1.0 ."
+      - "docker build -t harshiniii13/employee-salary-calculator:1.0 ."
 
   - wait: ~
 
   - label: ":package: Docker Push"
     key: docker-push
     command:
+      - "apt-get update && apt-get install -y openjdk-17-jdk"
+      - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
       - "./mvnw clean package -DskipTests"
-      - "docker build -t harshinii13/employee-salary-calculator:1.0 ."
+      - "docker build -t harshiniii13/employee-salary-calculator:1.0 ."
       - "echo \"$DOCKERHUB_TOKEN\" | docker login -u \"$DOCKERHUB_USERNAME\" --password-stdin"
-      - "docker push harshinii13/employee-salary-calculator:1.0"
+      - "docker push harshiniii13/employee-salary-calculator:1.0"
