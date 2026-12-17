@@ -1,0 +1,43 @@
+
+language: java
+jdk:
+  - openjdk17
+
+dist: noble
+
+services:
+  - docker
+
+install: skip
+
+stages:
+  - name: Build
+  - name: Test
+  - name: Docker Build
+  - name: Docker Push
+
+jobs:
+  include:
+    - stage: Build
+      name: Compile Java Project
+      script:
+        - mvn clean package -DskipTests
+
+    - stage: Test
+      name: Run JUnit Tests
+      script:
+        - mvn test
+
+    - stage: Docker Build
+      name: Build Docker Image
+      script:
+        - mvn clean package -DskipTests
+        - docker build -t "$DOCKERHUB_USERNAME/employee-salary-calculator:1.0" .
+
+    - stage: Docker Push
+      name: Push Image to Docker Hub
+      script:
+        - mvn clean package -DskipTests
+        - docker build -t "$DOCKERHUB_USERNAME/employee-salary-calculator:1.0" .
+        - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+        - docker push "$DOCKERHUB_USERNAME/employee-salary-calculator:1.0"
