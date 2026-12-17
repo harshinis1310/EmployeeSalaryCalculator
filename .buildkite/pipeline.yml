@@ -1,0 +1,31 @@
+
+steps:
+  - label: ":hammer: Build Java Project"
+    key: build
+    command:
+      - "mvn clean package -DskipTests"
+
+  - wait: ~
+
+  - label: ":test_tube: Run JUnit Tests"
+    key: test
+    command:
+      - "mvn test"
+
+  - wait: ~
+
+  - label: ":whale: Docker Build"
+    key: docker-build
+    command:
+      - "mvn clean package -DskipTests"
+      - "docker build -t harshiniii13/employee-salary-calculator:1.0 ."
+
+  - wait: ~
+
+  - label: ":package: Docker Push"
+    key: docker-push
+    command:
+      - "mvn clean package -DskipTests"
+      - "docker build -t harshiniii13/employee-salary-calculator:1.0 ."
+      - "echo \"$DOCKERHUB_TOKEN\" | docker login -u \"$DOCKERHUB_USERNAME\" --password-stdin"
+      - "docker push harshiniii13/employee-salary-calculator:1.0"
