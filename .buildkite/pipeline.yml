@@ -1,4 +1,8 @@
 
+secrets:
+  - DOCKERHUB_USERNAME
+  - DOCKERHUB_TOKEN
+
 steps:
   - label: ":hammer: Build Java Project"
     key: build
@@ -21,19 +25,15 @@ steps:
   - label: ":whale: Docker Build"
     key: docker-build
     command:
-      - "apt-get update && apt-get install -y openjdk-17-jdk"
-      - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
-      - "./mvnw clean package -DskipTests"
-      - "docker build -t harshiniii13/employee-salary-calculator:1.0 ."
+      - "docker buildx build --platform linux/amd64 --tag \"$DOCKERHUB_USERNAME/employee-salary-calculator:1.0\" --output type=docker,dest=employee-image.tar ."
+      - "buildkite-agent artifact upload employee-image.tar"
 
   - wait: ~
 
   - label: ":package: Docker Push"
     key: docker-push
     command:
-      - "apt-get update && apt-get install -y openjdk-17-jdk"
-      - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
-      - "./mvnw clean package -DskipTests"
-      - "docker build -t harshiniii13/employee-salary-calculator:1.0 ."
-      - "echo \"$DOCKERHUB_TOKEN\" | docker login -u \"$DOCKERHUB_USERNAME\" --password-stdin"
-      - "docker push harshiniii13/employee-salary-calculator:1.0"
+      - "buildkite-agent artifact download employee-image.tar ."
+      - "docker load --input employee-image.tar"
+      - "printf '%s' \"$DOCKERHUB_TOKEN\" | docker login --username \"$DOCKERHUB_USERNAME\" --password-stdin"
+      - "docker push \"$DOCKERHUB_USERNAME/employee-salary-calculator:1.0\""
