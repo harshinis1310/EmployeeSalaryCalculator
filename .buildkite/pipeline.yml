@@ -25,15 +25,15 @@ steps:
   - label: ":whale: Docker Build"
     key: docker-build
     command:
-      - "docker buildx build --platform linux/amd64 --tag \"$DOCKERHUB_USERNAME/employee-salary-calculator:1.0\" --output type=docker,dest=employee-image.tar ."
+      - docker buildx build --platform linux/amd64 --tag "harshiniii13/employee-salary-calculator:1.0" --output type=docker,dest=employee-image.tar .
       - "buildkite-agent artifact upload employee-image.tar"
 
   - wait: ~
 
   - label: ":package: Docker Push"
-    key: docker-push
+    key:   - label: ":docker: Docker Push"
     command:
-      - "buildkite-agent artifact download employee-image.tar ."
-      - "docker load --input employee-image.tar"
-      - "printf '%s' \"$DOCKERHUB_TOKEN\" | docker login --username \"$DOCKERHUB_USERNAME\" --password-stdin"
-      - "docker push \"$DOCKERHUB_USERNAME/employee-salary-calculator:1.0\""
+      - docker load -i employee-image.tar
+      - echo "$$DOCKERHUB_TOKEN" | docker login -u "$$DOCKERHUB_USERNAME" --password-stdin
+      - docker tag employee-salary-calculator:1.0 "$$DOCKERHUB_USERNAME/employee-salary-calculator:1.0"
+      - docker push "harshiniii13/employee-salary-calculator:1.0"
