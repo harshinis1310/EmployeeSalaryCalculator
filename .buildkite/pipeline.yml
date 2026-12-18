@@ -4,15 +4,18 @@ secrets:
   - DOCKERHUB_TOKEN
 
 steps:
+  # 1. Build Java Project
   - label: ":hammer: Build Java Project"
     key: build
     command:
       - "apt-get update && apt-get install -y openjdk-17-jdk"
       - "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
       - "./mvnw clean package -DskipTests"
+      - "buildkite-agent artifact upload target/employee-salary-calculator-1.0.jar"
 
   - wait: ~
 
+  # 2. Run JUnit Tests
   - label: ":test_tube: Run JUnit Tests"
     key: test
     command:
@@ -22,18 +25,21 @@ steps:
 
   - wait: ~
 
+  # 3. Docker Build
   - label: ":whale: Docker Build"
     key: docker-build
     command:
+      - "buildkite-agent artifact download target/employee-salary-calculator-1.0.jar . --step build"
       - 'docker buildx build --platform linux/amd64 --tag "harshiniii13/employee-salary-calculator:1.0" --output type=docker,dest=employee-image.tar .'
       - "buildkite-agent artifact upload employee-image.tar"
 
   - wait: ~
 
+  # 4. Docker Push
   - label: ":package: Docker Push"
     key: docker-push
     command:
-      - "buildkite-agent artifact download employee-image.tar ."
+      - "buildkite-agent artifact download employee-image.tar . --step docker-build"
       - "docker load -i employee-image.tar"
       - 'echo "$$DOCKERHUB_TOKEN" | docker login -u "$$DOCKERHUB_USERNAME" --password-stdin'
       - "docker push harshiniii13/employee-salary-calculator:1.0"
